@@ -1,0 +1,7 @@
+CREATE SCHEMA IF NOT EXISTS opgave1;
+
+CREATE TABLE IF NOT EXISTS opgave1.kunder (
+    id SERIAL PRIMARY KEY,
+    navn TEXT NOT NULL
+);
+
