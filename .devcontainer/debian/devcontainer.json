@@ -28,7 +28,8 @@
                 "charliermarsh.ruff",
                 "ms-toolsai.jupyter",
                 "ms-toolsai.jupyter-keymap",
-                "ms-toolsai.jupyter-renderers"
+                "ms-toolsai.jupyter-renderers",
+                "ms-ossdata.vscode-pgsql"
             ],
             "settings": {
                 "terminal.integrated.defaultProfile.linux": "zsh",
