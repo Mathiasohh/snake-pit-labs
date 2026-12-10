@@ -5,3 +5,6 @@ CREATE TABLE IF NOT EXISTS opgave1.kunder (
     navn TEXT NOT NULL
 );
 
+INSERT into opgave1.kunder (navn) VALUES
+('Mathias'),
+('Theodor(Far)')

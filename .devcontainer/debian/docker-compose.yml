@@ -9,10 +9,15 @@ services:
         tmp: /tmp
     command: sleep infinity
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-opgave1}
+      MYSQL_USER: ${MYSQL_USER:-mysql}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-mysql}
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-mysql}:${MYSQL_PASSWORD:-mysql}@mysql:3306/${MYSQL_DATABASE:-opgave1}?charset=utf8mb4
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -22,19 +27,22 @@ services:
       - ssh:/home/container-user/.ssh
       - ssh-template:/home/container-user/.sshtemplate
 
-  postgres:
-    image: postgres:17
+  mysql:
+    image: mysql:8.4
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-opgave1}
+      MYSQL_USER: ${MYSQL_USER:-mysql}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-mysql}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${MYSQL_PORT:-3306}:3306"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - mysql-data:/var/lib/mysql
+      - ../../notebooks/opret-skema-opgave1.sql:/docker-entrypoint-initdb.d/10-opret-skema-opgave1.sql:ro
+      - ../../notebooks/opret-albums.sql:/docker-entrypoint-initdb.d/20-opret-albums.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-postgres}"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -48,5 +56,5 @@ volumes:
     name: sppd-ssh
   ssh-template:
     name: sppd-ssh-template
-  postgres-data:
-    name: sppd-postgres-data
+  mysql-data:
+    name: sppd-mysql-data
